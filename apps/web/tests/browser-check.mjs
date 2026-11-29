@@ -90,14 +90,13 @@ async function open(width, height, scheme, mobile) {
   await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
   await send("Page.navigate", { url: APP });
-  await waitFor(`document.querySelector("#question") !== null`);
+  await waitFor(`document.querySelector('a[href="#preview"]') !== null`);
+  await run(`document.querySelector('a[href="#preview"]').click()`);
+  await waitFor(`document.querySelector("#question")?.offsetParent != null`);
 }
 
 try {
   await Promise.all([send("Runtime.enable"), send("Network.enable"), send("Page.enable"), send("Log.enable")]);
-  // For a deployment behind a login: APP_LOGIN=user:password
-  if (process.env.APP_LOGIN) await send("Network.setExtraHTTPHeaders", { headers: { authorization: `Basic ${Buffer.from(process.env.APP_LOGIN).toString("base64")}` } });
-
   console.log("Desktop, light");
   await open(1280, 800, "light", false);
   const first = await ask("What is the higher rate in Scotland?");

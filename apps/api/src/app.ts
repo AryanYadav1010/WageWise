@@ -4,7 +4,7 @@ import { verifyBotCheck } from "./turnstile.ts";
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
 import { z } from "zod";
-import { registerWebApp, requireLogin } from "./access.ts";
+import { registerWebApp } from "./access.ts";
 import type { AppConfig } from "./config.ts";
 import { calculateBudget } from "./domain/budget.ts";
 import { isValidIsoDate, londonDateFromInstant } from "./domain/dates.ts";
@@ -86,9 +86,8 @@ export async function buildApp(dependencies: AppDependencies) {
     trustProxy: config.TRUST_PROXY_HOPS === 0 ? false : (_address: string, hop: number) => hop < config.TRUST_PROXY_HOPS
   });
 
-  const origins = [config.WEB_ORIGIN, config.STAGING_ORIGIN, ...(config.NODE_ENV === "production" ? ["https://wagewise.uk", "https://www.wagewise.uk"] : [])].filter((origin): origin is string => Boolean(origin));
+  const origins = config.NODE_ENV === "production" ? ["https://wagewise.uk", "https://www.wagewise.uk"] : [config.WEB_ORIGIN];
   await app.register(rateLimit, { max: config.RATE_LIMIT_PER_MINUTE, timeWindow: "1 minute" });
-  if (config.ACCESS_LOGIN !== undefined) requireLogin(app, config.ACCESS_LOGIN);
   await app.register(cors, { origin: origins, methods: ["GET", "POST"] });
 
   app.addHook("onSend", async (request, reply) => {

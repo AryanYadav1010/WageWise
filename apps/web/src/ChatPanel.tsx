@@ -207,7 +207,7 @@ export function ChatPanel({ onNewConversation }: { onNewConversation: () => void
     thread.current?.querySelector(`[data-turn="${latestTurnId}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [latestTurnId]);
 
-  const composer = (placeholder: string, autoFocus: boolean) => <><p className="text-xs text-muted mb-2">Leave out names and National Insurance numbers. <a className="underline" href="#privacy-contact">Privacy and contact</a></p><Composer value={question} onChange={setQuestion} nation={nation} onNationChange={setNation}
+  const composer = (placeholder: string, autoFocus: boolean) => <><p className="text-xs text-muted mb-2">Leave out names and National Insurance numbers. <a className="underline" href="#privacy-contact">Privacy notice</a></p><Composer value={question} onChange={setQuestion} nation={nation} onNationChange={setNation}
     onSubmit={submit} busy={busy} placeholder={placeholder} autoFocus={autoFocus} /></>;
 
   if (turns.length === 0) {

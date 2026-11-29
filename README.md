@@ -41,7 +41,7 @@ npm run eval:conversations -- --label my-change    # multi-turn quality, real mo
 npm run review:sheet -- --commit <hash>    # rebuild the priority human review after answers change
 ```
 
-**Status:** a release candidate for private demos, verified as described in [docs/RELEASE.md](docs/RELEASE.md). It isn't deployed. The owner reports reviewing the 66 priority answers, but the decisions aren't recorded. Before a public release, that review must be recorded, the rest of [docs/ANSWER_REVIEW_CHECKLIST.md](docs/ANSWER_REVIEW_CHECKLIST.md) completed, and the Neon password reset.
+**Status:** portfolio evaluation preview by Aryan Yadav. The release candidate supports anonymous access and keeps no-index enabled. Current verification and deployment status are recorded in [launch progress](docs/LAUNCH_PROGRESS.md). Answers can contain mistakes. Check the linked GOV.UK source.
 
 After changing the approved guides, recheck `SEARCH_MIN_SIMILARITY` and `ANSWER_MIN_SIMILARITY` against the benchmarks. See [docs/LICENCE_REVIEW.md](docs/LICENCE_REVIEW.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
