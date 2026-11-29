@@ -207,8 +207,8 @@ export function ChatPanel({ onNewConversation }: { onNewConversation: () => void
     thread.current?.querySelector(`[data-turn="${latestTurnId}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [latestTurnId]);
 
-  const composer = (placeholder: string, autoFocus: boolean) => <Composer value={question} onChange={setQuestion} nation={nation} onNationChange={setNation}
-    onSubmit={submit} busy={busy} placeholder={placeholder} autoFocus={autoFocus} />;
+  const composer = (placeholder: string, autoFocus: boolean) => <><p className="text-xs text-muted mb-2">Leave out names and National Insurance numbers. <a className="underline" href="#privacy-contact">Privacy and contact</a></p><Composer value={question} onChange={setQuestion} nation={nation} onNationChange={setNation}
+    onSubmit={submit} busy={busy} placeholder={placeholder} autoFocus={autoFocus} /></>;
 
   if (turns.length === 0) {
     return <div className="h-full overflow-y-auto">
@@ -232,7 +232,7 @@ export function ChatPanel({ onNewConversation }: { onNewConversation: () => void
       </div>
       <div className="mx-auto w-full max-w-[720px] px-4 sm:px-6 pb-3">
         <div className="flex items-center justify-between gap-3 mb-2">
-          <p className="text-xs text-faint">Not saved. Clears when you refresh.</p>
+          <p className="text-xs text-faint">This tab’s conversation clears on refresh.</p>
           <button type="button" onClick={onNewConversation} disabled={busy} className="shrink-0 inline-flex items-center gap-1.5 h-8 px-2 rounded-lg text-sm text-muted hover:bg-ink/5 hover:text-ink disabled:opacity-50"><Plus size={15} aria-hidden="true" /> New conversation</button>
         </div>
         {composer("Ask a follow-up or a new question", false)}

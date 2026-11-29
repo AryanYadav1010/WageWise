@@ -1,6 +1,3 @@
-# Typecheck, lint, audit, unit tests and production builds on every push and pull request.
-# Database tests run only when the TEST_DATABASE_URL secret exists. It must be a direct URL on an
-# isolated Neon test branch: the code refuses a pooled URL, and this workflow never sees production.
 name: CI
 
 on:
@@ -25,7 +22,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --audit-level=moderate
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
@@ -34,17 +31,22 @@ jobs:
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
     env:
-      TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+      TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@v4
-        if: env.TEST_DATABASE_URL != ''
       - uses: actions/setup-node@v4
-        if: env.TEST_DATABASE_URL != ''
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-        if: env.TEST_DATABASE_URL != ''
       - run: npm run test:db
-        if: env.TEST_DATABASE_URL != ''
