@@ -33,6 +33,8 @@ const envSchema = z.object({
   // behind a proxy this must be set, or every visitor shares one limit. 0 ignores X-Forwarded-For,
   // so a client cannot spoof it to escape the limit.
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+  // The login for a private deployment, as "user:password". Production won't start without it.
+  ACCESS_LOGIN: z.string().regex(/^[^:\s]+:\S{24,}$/).optional(),
   // Guidance search is optional: without DATABASE_URL the endpoint answers 503 "not configured".
   DATABASE_URL: postgresUrl.optional(),
   EMBEDDING_PROVIDER: z.enum(EMBEDDING_PROVIDERS).default("local-bge-small"),
@@ -64,6 +66,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   }
   if (result.data.NODE_ENV === "production" && !result.data.WEB_ORIGIN.startsWith("https://")) {
     throw new Error("Invalid environment configuration: WEB_ORIGIN must be https in production");
+  }
+  if (result.data.NODE_ENV === "production" && result.data.ACCESS_LOGIN === undefined) {
+    throw new Error("Invalid environment configuration: ACCESS_LOGIN is required in production");
   }
   return result.data;
 }

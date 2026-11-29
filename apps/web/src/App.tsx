@@ -23,7 +23,7 @@ function navClass(active: boolean): string {
 function Wordmark() {
   return <div className="flex items-baseline gap-2">
     <span className="font-serif text-[22px] tracking-tight">WageWise</span>
-    <span className="text-[11px] text-faint">UK preview</span>
+    <span className="text-[11px] text-faint">Evaluation preview</span>
   </div>;
 }
 

@@ -17,7 +17,8 @@ const app = await buildApp({
   now: () => new Date(),
   guidanceSearch,
   chat: guidanceSearch === null ? null : createChat(config, guidanceSearch),
-  checkDatabase: pool === null ? null : async () => { await pool.query("SELECT 1"); }
+  checkDatabase: pool === null ? null : async () => { await pool.query("SELECT 1"); },
+  webRoot: config.NODE_ENV === "production" ? new URL("../../web/dist", import.meta.url).pathname : null
 });
 app.addHook("onClose", async () => { await pool?.end(); });
 if (config.ANTHROPIC_API_KEY !== undefined && config.SEARCH_MIN_SIMILARITY === undefined) {
@@ -26,6 +27,11 @@ if (config.ANTHROPIC_API_KEY !== undefined && config.SEARCH_MIN_SIMILARITY === u
 
 try {
   await app.listen({ port: config.PORT, host: config.HOST });
+  // Load the model now, so a restart can't leave the first visitor with keyword matches while it loads.
+  if (config.NODE_ENV === "production") {
+    guidanceSearch?.({ query: "tax code", nation: null, asOfDate: new Date().toISOString().slice(0, 10), limit: 1 }, app.log)
+      .catch(() => app.log.warn("warm-up search failed"));
+  }
 } catch (error) {
   app.log.error({ err: error }, "Unable to start API");
   process.exitCode = 1;

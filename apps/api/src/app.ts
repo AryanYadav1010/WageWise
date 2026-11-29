@@ -3,6 +3,7 @@ import Fastify, { LogController } from "fastify";
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
 import { z } from "zod";
+import { registerWebApp, requireLogin } from "./access.ts";
 import type { AppConfig } from "./config.ts";
 import { calculateBudget } from "./domain/budget.ts";
 import { isValidIsoDate, londonDateFromInstant } from "./domain/dates.ts";
@@ -24,7 +25,13 @@ export type AppDependencies = {
   chat?: ChatService | null;
   /** Throws if the database can't be reached; null when none is configured. */
   checkDatabase?: (() => Promise<void>) | null;
+  /** The built web app, served from the same origin as the API; null (the default) when Vite serves it. */
+  webRoot?: string | null;
 };
+
+// The app's own scripts, styles and fonts, and nothing from anywhere else.
+const PAGE_POLICY = "default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'";
+const API_POLICY = "default-src 'none'; frame-ancestors 'none'";
 
 const isoDate = z.string().refine(isValidIsoDate, "Expected a real calendar date in YYYY-MM-DD format");
 const moneyPence = z.number().int().nonnegative().max(100_000_000);
@@ -77,18 +84,21 @@ export async function buildApp(dependencies: AppDependencies) {
     trustProxy: config.TRUST_PROXY_HOPS === 0 ? false : (_address: string, hop: number) => hop < config.TRUST_PROXY_HOPS
   });
 
+  // First, so nothing else answers a visitor who hasn't signed in.
+  if (config.ACCESS_LOGIN !== undefined) requireLogin(app, config.ACCESS_LOGIN);
   await app.register(cors, { origin: config.WEB_ORIGIN, methods: ["GET", "POST"] });
   await app.register(rateLimit, { max: config.RATE_LIMIT_PER_MINUTE, timeWindow: "1 minute" });
 
   app.addHook("onSend", async (request, reply) => {
     reply.header("x-request-id", request.id);
-    // A JSON API: nothing may be framed, sniffed or kept, so a stale answer can't sit in a browser cache.
+    // Nothing may be framed, sniffed or kept, so a stale answer can't sit in a browser cache.
     reply.headers({
       "cache-control": "no-store",
-      "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+      "content-security-policy": String(reply.getHeader("content-type")).startsWith("text/html") ? PAGE_POLICY : API_POLICY,
       "referrer-policy": "no-referrer",
       "strict-transport-security": "max-age=31536000; includeSubDomains",
-      "x-content-type-options": "nosniff"
+      "x-content-type-options": "nosniff",
+      "x-robots-tag": "noindex, nofollow"
     });
   });
   app.addHook("onResponse", async (request, reply) => {
@@ -119,6 +129,7 @@ export async function buildApp(dependencies: AppDependencies) {
     }
   });
 
+  if (dependencies.webRoot) registerWebApp(app, dependencies.webRoot);
   registerGuidanceSearch(app, dependencies.guidanceSearch ?? null, now, config.SEARCH_RATE_LIMIT_PER_MINUTE);
   registerChat(app, dependencies.chat ?? null, now, config.CHAT_RATE_LIMIT_PER_MINUTE);
 

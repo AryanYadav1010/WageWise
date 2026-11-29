@@ -44,6 +44,8 @@ socket.addEventListener("message", ({ data }) => {
   const message = JSON.parse(data);
   pending.get(message.id)?.(message.result ?? message.error);
   if (message.method === "Runtime.exceptionThrown") errors.push(message.params.exceptionDetails.text);
+  // Security-policy blocks only appear here.
+  if (message.method === "Log.entryAdded" && message.params.entry.level === "error") errors.push(message.params.entry.text);
   if (message.method === "Runtime.consoleAPICalled" && message.params.type === "error") errors.push(JSON.stringify(message.params.args.map(arg => arg.value)));
   if (message.method === "Network.requestWillBeSent" && message.params.request.url.endsWith("/api/chat") && message.params.request.method === "POST") chatBodies.push(JSON.parse(message.params.request.postData));
 });
@@ -92,7 +94,9 @@ async function open(width, height, scheme, mobile) {
 }
 
 try {
-  await Promise.all([send("Runtime.enable"), send("Network.enable"), send("Page.enable")]);
+  await Promise.all([send("Runtime.enable"), send("Network.enable"), send("Page.enable"), send("Log.enable")]);
+  // For a deployment behind a login: APP_LOGIN=user:password
+  if (process.env.APP_LOGIN) await send("Network.setExtraHTTPHeaders", { headers: { authorization: `Basic ${Buffer.from(process.env.APP_LOGIN).toString("base64")}` } });
 
   console.log("Desktop, light");
   await open(1280, 800, "light", false);
