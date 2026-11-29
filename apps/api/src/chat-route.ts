@@ -15,6 +15,7 @@ export type ChatService = (request: ChatRequest, logger: WarnLogger) => Promise<
 const pastTurnSchema = z.object({ question: z.string().trim().min(3).max(600), nation: z.enum(NATIONS).nullable(), compared: z.literal(true).optional() }).strict();
 
 const chatRequestSchema = z.object({
+  botToken: z.string().min(1).max(2048).optional(),
   question: z.string().trim().min(3).max(500),
   history: z.array(pastTurnSchema).max(MAX_HISTORY).default([]),
   jurisdiction: z.enum(NATIONS).nullable().default(null),
@@ -60,7 +61,7 @@ function noticesFor(answer: ChatAnswer, previous: PastTurn | undefined): string[
   return notices;
 }
 
-export function registerChat(app: FastifyInstance, chat: ChatService | null, now: () => Date, rateLimitPerMinute: number): void {
+export function registerChat(app: FastifyInstance, chat: ChatService | null, now: () => Date, rateLimitPerMinute: number, verify?: (token: string) => Promise<boolean>): void {
   app.post("/api/chat", { config: { rateLimit: { max: rateLimitPerMinute, timeWindow: "1 minute" } } }, async (request, reply) => {
     const parsed = chatRequestSchema.safeParse(request.body);
     if (!parsed.success) {
@@ -75,13 +76,16 @@ export function registerChat(app: FastifyInstance, chat: ChatService | null, now
       return reply.code(503).send({ error: "CHAT_UNAVAILABLE", message: "Answers are not configured on this server.", requestId: request.id });
     }
 
+    if (verify && (!parsed.data.botToken || !await verify(parsed.data.botToken))) {
+      return reply.code(403).send({ error: "BOT_CHECK", message: "Verification expired or failed. Please try again.", requestId: request.id });
+    }
     const { question, jurisdiction: selected, history } = parsed.data;
     const today = parsed.data.asOfDate ?? londonDateFromInstant(now());
     let answer: ChatAnswer;
     try {
       answer = await chat({ question, nation: selected, asOfDate: today, history }, request.log);
-    } catch (error) {
-      request.log.error({ err: error instanceof Error ? error.message : String(error) }, "chat failed");
+    } catch {
+      request.log.error("chat failed");
       return reply.code(503).send({ error: "CHAT_UNAVAILABLE", message: "Answers are temporarily unavailable. Please try again.", requestId: request.id });
     }
 

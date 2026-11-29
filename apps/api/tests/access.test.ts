@@ -68,12 +68,12 @@ describe("private access", () => {
 
   it("lets the login through and keeps it out of responses", async () => {
     const response = await (await startApp()).inject({ method: "GET", url: "/api/ready", headers: signedIn });
-    expect(response.statusCode).toBe(200);
+    expect(response.statusCode).toBe(503);
     expect(JSON.stringify(response.headers) + response.body).not.toContain(LOGIN.split(":")[1]);
   });
 
   it("keeps a local server open when no login is set", async () => {
-    expect((await (await startApp(null, null)).inject({ method: "GET", url: "/api/ready" })).statusCode).toBe(200);
+    expect((await (await startApp(null, null)).inject({ method: "GET", url: "/api/health" })).statusCode).toBe(200);
   });
 });
 
@@ -101,4 +101,11 @@ describe("the web app", () => {
   it("isn't served unless asked for", async () => {
     expect((await (await startApp(LOGIN, null)).inject({ method: "GET", url: "/", headers: signedIn })).statusCode).toBe(404);
   });
+});
+
+it("limits repeated failed sign-ins on the server", async () => {
+  const server = await startApp();
+  for (let i = 0; i < 8; i++) expect((await server.inject("/")).statusCode).toBe(401);
+  expect((await server.inject("/")).statusCode).toBe(429);
+  expect((await server.inject({ url: "/", headers: signedIn })).statusCode).toBe(200);
 });

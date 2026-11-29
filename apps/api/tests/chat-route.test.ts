@@ -223,3 +223,29 @@ describe("POST /api/chat", () => {
     expect((await fromClient(instance, "203.0.113.2")).statusCode).toBe(429);
   });
 });
+
+describe("server-verified chat challenge", () => {
+  it("blocks missing, rejected and unavailable verification before invoking chat", async () => {
+    const fake = fakeChat(grounded);
+    const instance = await start(fake.chat, 10, { TURNSTILE_SECRET: "test-only" });
+    const question = "What is a tax code?";
+    const send = vi.spyOn(globalThis, "fetch");
+    try {
+      expect((await post(instance, { question })).statusCode).toBe(403);
+      expect(send).not.toHaveBeenCalled();
+      send.mockResolvedValueOnce(Response.json({ success: false }));
+      expect((await post(instance, { question, botToken: "rejected" })).statusCode).toBe(403);
+      send.mockRejectedValueOnce(new Error("offline"));
+      expect((await post(instance, { question, botToken: "offline" })).statusCode).toBe(403);
+      for (const [hostname, action] of [["elsewhere.example", "chat"], ["localhost", "other"]]) {
+        send.mockResolvedValueOnce(Response.json({ success: true, hostname, action }));
+        expect((await post(instance, { question, botToken: "different-context" })).statusCode).toBe(403);
+      }
+      expect(fake.requests).toHaveLength(0);
+      send.mockResolvedValueOnce(Response.json({ success: true, hostname: "localhost", action: "chat" }));
+      expect((await post(instance, { question, botToken: "valid" })).statusCode).toBe(200);
+      expect(fake.requests).toHaveLength(1);
+      expect(fake.requests[0]).not.toHaveProperty("botToken");
+    } finally { send.mockRestore(); }
+  });
+});

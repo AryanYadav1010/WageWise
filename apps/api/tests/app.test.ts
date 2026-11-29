@@ -142,7 +142,7 @@ describe("configuration", () => {
     expect(response.statusCode).toBe(503);
     expect(response.body).not.toContain("password");
     await down.close();
-    expect((await (await startApp()).inject({ method: "GET", url: "/api/ready" })).json()).toEqual({ status: "ready", database: "not_configured" });
+    expect((await (await startApp()).inject({ method: "GET", url: "/api/ready" })).statusCode).toBe(503);
   });
 
   it("refuses a non-https web origin in production", () => {

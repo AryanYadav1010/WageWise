@@ -7,11 +7,14 @@ const sha256 = (value: string) => createHash("sha256").update(value).digest();
 
 /** Puts every page and API route behind one login. Only the platform's health check gets through without it. */
 export function requireLogin(app: FastifyInstance, login: string): void {
+  const failedAttempts = app.createRateLimit({ max: 8, timeWindow: "1 minute" });
   const expected = sha256(`Basic ${Buffer.from(login).toString("base64")}`);
   app.addHook("onRequest", async (request, reply) => {
     if (request.url === "/api/health") return;
     // Hashed so the comparison takes the same time whatever was sent, including its length.
     if (timingSafeEqual(sha256(request.headers.authorization ?? ""), expected)) return;
+    const limit = await failedAttempts(request);
+    if (!limit.isAllowed && limit.isExceeded) return reply.code(429).header("retry-after", limit.ttlInSeconds).send({ error: "RATE_LIMITED", requestId: request.id });
     return reply.code(401).header("www-authenticate", 'Basic realm="WageWise evaluation preview", charset="UTF-8"')
       .send({ error: "LOGIN_REQUIRED", message: "Sign in to continue.", requestId: request.id });
   });

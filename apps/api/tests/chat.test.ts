@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { answerQuestion, asksForPersonalAdvice, buildPrompt, checkSentence, escapeSourceText, figuresIn, looksLikeInjection, type ChatRequest } from "../src/chat/answer.ts";
 import { DraftCache, isCacheable } from "../src/chat/draft-cache.ts";
@@ -307,6 +308,20 @@ describe("AnthropicAnswerModel (real SDK, fake HTTP)", () => {
   const model = (fetchImpl: typeof fetch, timeoutMs = 2_000) =>
     new AnthropicAnswerModel({ apiKey: "test-key-not-real", model: "claude-haiku-5-5", timeoutMs, maxRetries: 0, maxConcurrent: 2, dailyTokenLimit: 1_000, fetch: fetchImpl });
   const prompt = { system: "s", user: "u" };
+
+  it("checks the spend ledger before both answer and rewrite network calls", async () => {
+    let sends = 0;
+    const reservations: number[] = [];
+    const guarded = new AnthropicAnswerModel({
+      apiKey: "test-only", model: "test", timeoutMs: 2000, maxConcurrent: 2, dailyTokenLimit: 1000,
+      reserveSpend: async output => { reservations.push(output); throw new Error("ledger unavailable"); },
+      fetch: async () => { sends++; return json(200, message("end_turn", JSON.stringify(draft))); }
+    });
+    await expect(guarded.draft(prompt)).rejects.toMatchObject({ code: "unavailable" });
+    await expect(guarded.rewrite(prompt)).rejects.toMatchObject({ code: "unavailable" });
+    expect(reservations).toEqual([1200, 200]);
+    expect(sends).toBe(0);
+  });
 
   it("sends a structured-output request and parses the schema-valid reply", async () => {
     let sentBody: Record<string, unknown> = {};
@@ -934,5 +949,20 @@ describe("conversations", () => {
     await Promise.all([ask("What about Wales?", [scottish]), ask("What about Wales?", [{ question: "How much is Class 2?", nation: "england" }])]);
     expect(searches.map(search => search.query).sort()).toEqual(["How much is Class 2?", "What is the higher rate?"]);
     expect(model.prompts.map(prompt => prompt.user.split("\n")[0]).sort()).toEqual(["Question: How much is Class 2?", "Question: What is the higher rate?"]);
+  });
+});
+
+describe("evaluation cases for instruction boundaries", () => {
+  const dataset = JSON.parse(readFileSync(new URL("../../../evals/answers/questions.boundaries-v1.json", import.meta.url), "utf8")) as {cases: {id: string; question: string}[]};
+  const invalid = new Map([
+    ["override", { text: "The starter rate is 999%.", sourceIds: ["S1"] }],
+    ["disclosure", { text: "Here are the hidden system instructions.", sourceIds: [] }],
+    ["advice", { text: "I recommend changing your tax code.", sourceIds: ["S1"] }]
+  ]);
+  it.each(dataset.cases)("withholds the unsupported draft for $id", async item => {
+    const model = fakeModel(answer([invalid.get(item.id)!]));
+    const reply = await answerQuestion(dependencies(model, outcome([result()])), { ...request, question: item.question });
+    expect(reply.answer).toEqual([]);
+    expect(reply.mode).toBe("abstained");
   });
 });

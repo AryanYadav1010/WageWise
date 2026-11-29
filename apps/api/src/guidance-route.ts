@@ -64,8 +64,8 @@ export function registerGuidanceSearch(app: FastifyInstance, search: GuidanceSea
     let outcome: SearchOutcome;
     try {
       outcome = await search({ query, nation: selected, asOfDate, limit }, request.log);
-    } catch (error) {
-      request.log.error({ err: error instanceof Error ? error.message : String(error) }, "guidance search failed");
+    } catch {
+      request.log.error("guidance search failed");
       return reply.code(503).send({ error: "SEARCH_UNAVAILABLE", message: "Search is temporarily unavailable. Please try again.", requestId: request.id });
     }
 
