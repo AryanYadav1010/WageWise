@@ -249,3 +249,16 @@ describe("server-verified chat challenge", () => {
     } finally { send.mockRestore(); }
   });
 });
+
+it("keeps exceptions containing personal input out of the response and request error log", async () => {
+  const marker = "synthetic-private-marker";
+  const logged: unknown[] = [];
+  const chat: ChatService = async (_request, logger) => {
+    vi.spyOn(logger as FastifyBaseLogger, "error").mockImplementation((...args) => { logged.push(args); });
+    throw new Error(marker);
+  };
+  const response = await post(await start(chat), { question: marker });
+  expect(response.statusCode).toBe(503);
+  expect(logged).toHaveLength(1);
+  expect(JSON.stringify(logged) + response.body).not.toContain(marker);
+});

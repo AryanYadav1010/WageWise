@@ -158,3 +158,17 @@ describe("configuration", () => {
     expect(() => loadConfig({ NODE_ENV: "production", WEB_ORIGIN, ACCESS_LOGIN: "viewer:short-secret" })).not.toThrow("short-secret");
   });
 });
+
+it("allows only the configured browser origins on actual and preflight responses", async () => {
+  const login = "viewer:" + "x".repeat(24);
+  const config = loadConfig({ NODE_ENV: "production", LOG_LEVEL: "silent", WEB_ORIGIN: "https://wagewise.uk",
+    STAGING_ORIGIN: "https://staging.example", ACCESS_LOGIN: login });
+  app = await buildApp({ config, holidaySnapshot: fixtureSnapshot, now: () => new Date() });
+  for (const origin of ["https://wagewise.uk", "https://www.wagewise.uk", "https://staging.example", "https://wagewise.uk.example", "null"]) {
+    for (const method of ["GET", "OPTIONS"] as const) {
+      const response = await app.inject({ method, url: "/api/health", headers: { origin, "access-control-request-method": "GET" } });
+      const allowed = ["https://wagewise.uk", "https://www.wagewise.uk", "https://staging.example"].includes(origin);
+      expect(response.headers["access-control-allow-origin"]).toBe(allowed ? origin : undefined);
+    }
+  }
+});
