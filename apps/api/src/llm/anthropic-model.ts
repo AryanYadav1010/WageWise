@@ -98,7 +98,10 @@ export class AnthropicAnswerModel implements AnswerModel {
         messages: [{ role: "user", content: prompt.user }]
       // The client timeout applies to each attempt; this signal caps all attempts together.
       }, { signal: AbortSignal.timeout(timeoutMs) });
-      await settle?.(response.usage.input_tokens, response.usage.output_tokens);
+      // Unexpected cache billing can use a different price. Keep the full reservation in that case.
+      if (!response.usage.cache_creation_input_tokens && !response.usage.cache_read_input_tokens) {
+        await settle?.(response.usage.input_tokens, response.usage.output_tokens);
+      }
     } catch (error) {
       if (error instanceof AnswerModelError) throw error;
       throw toAnswerModelError(error);

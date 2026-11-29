@@ -27,6 +27,7 @@ export function spendGuard(pool: Pool, dailyCents: number, monthlyCents: number,
     });
     // Only refund after a definitive usage response. Crashes and uncertain failures keep the reservation.
     return async (input, output) => {
+      if (!Number.isSafeInteger(input) || input < 0 || !Number.isSafeInteger(output) || output < 0) return;
       const refund = reserved - cost(input, output);
       if (!Number.isSafeInteger(refund) || refund <= 0) return;
       await withTransaction(pool, async client => {
