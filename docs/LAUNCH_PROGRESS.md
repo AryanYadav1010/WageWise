@@ -1,6 +1,6 @@
 # WageWise UK launch progress
 
-Updated 29 November 2026, 16:46 GMT. **Current level: pre-A. Phase 1 awaiting approval.** On restart read this file first and check the PR state. Next checkpoint: APPROVE PHASE 1.
+Updated 29 November 2026, 17:11 GMT. **Current level: pre-A. Phase 2 awaiting approval with owner gates open.** On restart read this file first, then check the phase PR. Next checkpoint: APPROVE PHASE 2.
 
 ## Current launch track
 
@@ -9,13 +9,23 @@ Times exclude approvals, DNS and provider delays.
 | Phase | Status | Time and exit condition |
 |---|---|---|
 | 0 · Setup | approved | 15 min. PR #1 merged into release/v3-rc, approved tag published at 81068f2. |
-| 1 · Exposure review | awaiting approval | Within 1 hour. Local checks, history scan, findings and branch/rollback proposal recorded. |
-| 2 · Must-do controls and pipeline | not started | Budget 2h; allow 4–8h engineering if tooling upgrades, durable spend accounting and CI need integration fixes. Keep the app gated while work continues. |
+| 1 · Exposure review | approved | PR #2 merged; published approved tag at 542bfc2. Within 1 hour. Local checks, history scan, findings and branch/rollback proposal recorded. |
+| 2 · Must-do controls and pipeline | awaiting approval | Budget 2h; allow 4–8h engineering if tooling upgrades, durable spend accounting and CI need integration fixes. Keep the app gated while work continues. |
 | 3 · Level A | not started | 1–2h. Owner approves landing copy first; verify credential rotations, GitHub deployment and rollback, HTTPS on wagewise.uk, www redirect, public landing, gated app, no-index and health. Write runbook. |
 | 4 · Level B | not started | 1–2h plus tester observation. Verify all seven must-do items, live journeys, monitoring/alerts and costs. Open anonymous Ask and Budget only on OPEN PREVIEW. Keep no-index and evaluation notices. |
 | 5 · Level C | not started | Multiple later PRs. Budget half a day initially for auth design/implementation and re-estimate review and QA independently. Each item requires its own approval. |
 
 Phase 5 covers managed passwordless auth (design approval before implementation; account data limited to email and provider ID), deletion and per-user limits; shared request limits before scaling; row-level review of 66 answers and fresh evals; owner-reviewed trust pages; explicit GO PUBLIC before indexing; isolated staging, accessibility checks with screenshots, corpus work with fresh evals and scheduled dependency updates. Retain the citation panel, refusal on weak evidence, deterministic budget calculation and both themes. Avoid linking questions or budget amounts to accounts.
+
+## Phase 2 record
+
+- Branch launch/phase-2 against release/v3-rc. Starting restore tag launch-phase-2-start points to 542bfc2 (also the published Phase 1 approval tag). Close the PR to discard the proposal before merge; after merge use a revert PR. Existing unrelated working files were left out. No provider or production configuration was changed.
+- Added bot verification before chat, throttling of failed logins, exact browser origins, safer error logging, stricter readiness, a draft privacy/contact view, advisory fixes and a PostgreSQL model-spend ledger covering both rewrites and answers. Spend defaults to zero. Request throttles still reset on restart and are single-instance. The ledger shares durable reservations across processes. Headers, validation, citations, weak-evidence refusals, themes and budget maths are retained.
+- Tracked the gated preview and Render blueprint. Configured release/v3-rc with checksPass and an unconditional isolated database CI job. GitHub is still blocking jobs before execution due to account billing. Live deploy-on-green and rollback await the owner and Phase 3.
+- Local evidence: clean npm ci on Node 22.23.5. Unit/HTTP tests 532 API + 7 web. Isolated PostgreSQL 16/pgvector integration tests 89/89. Typecheck, lint and production build passed. Full and production-only npm audits reported zero. A local Chrome check rendered the contact/retention notice. Synthetic boundary cases cover overridden instructions, prompt disclosure and personal advice. Live provider verification, model evaluations, staging and real-domain journeys: not measured.
+- Applied the migrations and exact role SQL only on a disposable local database. Confirmed the web role reads the approved view, lacks raw chunk read and guidance update, and can reserve spend. Refresh role can update guidance and lacks counter-write access. Production grants remain unverified.
+- Owner reports no connected contact inbox. Draft shows TO CONFIRM. Remaining evidence: monitored inbox, credential rotation/revocation, hard monthly provider cap and verified pricing, widget hostname and credentials, effective production roles, restore branch, retention, actual Render settings, working hosted CI and recovery drill. The measured local fixes do not close those release gates.
+- [Owner steps, recovery and non-secret evidence](PHASE_2_OWNER_CHECKLIST.md) · [Exact role SQL](../db/launch-roles.sql). Review existing Render branch/auto-deploy binding before any merge that could affect production. Do not expose Ask, Budget or indexing on this approval.
 
 ## Phase 1 record
 
