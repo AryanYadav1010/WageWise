@@ -1,6 +1,6 @@
 # WageWise UK portfolio launch
 
-Updated 29 November 2026, 17:52 GMT. The portfolio demo is not verified live. Phase 2 was approved. PR #3, its merge tag, the Render binding and the Phase 3 copy review are pending. On restart use this section before referring to the historical records below.
+Updated 29 November 2026, 17:56 GMT. The portfolio demo is not verified live. Phase 2 was approved. Landing copy approved and implemented in PR #4. PR #3, its merge tag and Render binding are pending. On restart use this section before referring to the historical records below.
 
 ## Remaining phases
 
@@ -12,7 +12,7 @@ Updated 29 November 2026, 17:52 GMT. The portfolio demo is not verified live. Ph
 
 This scope supersedes the earlier A/B/C plan, login, staging, UK GDPR review and email requirements. A public GitHub profile/repository and owner-supplied LinkedIn link identify the author. No mailbox is required. The no-index header stays on. Preserve bot verification, spend reservations and provider cap, request limits, safe logging, precise allowed origins, validation, security headers and restricted database permissions. Do not enable public chat until credential rotations and provider controls are evidenced.
 
-## Phase 3 copy proposed for owner review
+## Approved Phase 3 copy
 
 **WageWise UK** · Evaluation preview
 Portfolio project by Aryan Yadav · GitHub · LinkedIn
@@ -29,7 +29,7 @@ Independent portfolio project. No government affiliation. General information on
 
 ## Phase 3 implementation checkpoint
 
-On branch launch/phase-3 at cd6c79a, the production app accepts anonymous requests and preserves no-index, validation, rate limits and server-side chat verification. Removed the inbox requirement, draft contact UI and staging configuration. Local unit/HTTP checks passed (512 API, 7 web); typecheck, lint and build passed. The lower test count reflects retired password-gate cases. Landing implementation waits for owner copy approval. Public deployment, live provider controls and real-domain behavior are unverified.
+On branch launch/phase-3 at cd6c79a, the production app accepts anonymous requests and preserves no-index, validation, rate limits and server-side chat verification. Removed the inbox requirement, draft contact UI and staging configuration. Local unit/HTTP checks passed (512 API, 7 web); typecheck, lint and build passed. The lower test count reflects retired password-gate cases. Owner approved the landing copy and confirmed the GitHub URL. The root now shows the portfolio page and Open the preview opens the anonymous app. LinkedIn is omitted pending the owner’s URL. Local checks after implementation: 512 API + 7 web tests, typecheck, lint and production build passed. Ten Chrome navigation checks passed at desktop and mobile widths, covering preview entry, browser Back, GitHub destination, privacy and horizontal overflow. Public deployment, live provider controls and real-domain behavior are unverified.
 
 ## Merge checkpoint
 

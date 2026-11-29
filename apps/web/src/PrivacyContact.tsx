@@ -1,7 +1,7 @@
 export function PrivacyContact() {
   return <main className="min-h-dvh bg-page text-ink px-5 py-10">
     <article className="mx-auto max-w-2xl space-y-5">
-      <a className="underline" href="#">Back to WageWise</a>
+      <a className="underline" href="#preview">Open the preview</a>
       <h1 className="font-serif text-3xl">Privacy notice</h1>
       <p>Evaluation preview. WageWise UK is independent of the government and provides general information, not financial advice.</p>
       <h2 className="font-medium text-xl">When you ask a question</h2>

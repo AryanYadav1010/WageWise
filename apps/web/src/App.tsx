@@ -1,3 +1,4 @@
+import { Landing } from "./Landing.tsx";
 import { PrivacyContact } from "./PrivacyContact.tsx";
 import { useEffect, useState, type ReactNode } from "react";
 import { BookOpenText, Calculator, Menu, MessageSquareText, Moon, Plus, Search, Sun, X, type LucideIcon } from "lucide-react";
@@ -23,7 +24,7 @@ function navClass(active: boolean): string {
 
 function Wordmark() {
   return <div className="flex items-baseline gap-2">
-    <span className="font-serif text-[22px] tracking-tight">WageWise</span>
+    <a href="#" className="font-serif text-[22px] tracking-tight">WageWise</a>
     <span className="text-[11px] text-faint">Evaluation preview</span>
   </div>;
 }
@@ -77,9 +78,9 @@ function MobileMenu({ onClose, children }: { onClose: () => void; children: Reac
 }
 
 export default function App() {
-  const [privacy, setPrivacy] = useState(location.hash === "#privacy-contact");
+  const [route, setRoute] = useState(location.hash);
   useEffect(() => {
-    const update = () => { setPrivacy(location.hash === "#privacy-contact"); setMenuOpen(false); };
+    const update = () => { setRoute(location.hash); setMenuOpen(false); };
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
@@ -100,8 +101,8 @@ export default function App() {
   const showWhen = (target: View) => (view === target ? "h-full" : "hidden");
 
   return <>
-    {privacy && <PrivacyContact />}
-    <div hidden={privacy}><div className="h-dvh flex bg-page text-ink">
+    {route === "#privacy-contact" ? <PrivacyContact /> : route !== "#preview" && <Landing />}
+    <div hidden={route !== "#preview"}><div className="h-dvh flex bg-page text-ink">
     <aside className="hidden md:flex w-60 shrink-0 flex-col border-r border-ink/10 p-3">
       <div className="h-10 pl-3 flex items-center"><Wordmark /></div>
       {navigation}
