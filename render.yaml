@@ -1,4 +1,4 @@
-# The private evaluation demo: one service for the web app and API, next to the Neon database in Ohio.
+# The portfolio evaluation preview: one service for the web app and API, next to the Neon database in Ohio.
 # See docs/DEPLOYMENT.md. Secrets are `sync: false`: they're typed into Render, never kept here.
 services:
   - type: web
@@ -27,13 +27,10 @@ services:
       - { key: LLM_MODEL, value: claude-haiku-5-5 }
       - { key: LLM_DAILY_TOKEN_LIMIT, value: "500000" }
       - { key: LLM_MAX_CONCURRENT, value: "2" }
-      - { key: ACCESS_LOGIN, sync: false }
       - { key: ANTHROPIC_API_KEY, sync: false }
       - { key: DATABASE_URL, sync: false }
-      - { key: STAGING_ORIGIN, sync: false }
       - { key: TURNSTILE_SECRET, sync: false }
       - { key: VITE_TURNSTILE_SITE_KEY, sync: false }
-      - { key: VITE_CONTACT_EMAIL, sync: false }
       - { key: MODEL_DAILY_CENTS, sync: false }
       - { key: MODEL_MONTHLY_CENTS, sync: false }
       - { key: MODEL_INPUT_USD_PER_MTOK, sync: false }

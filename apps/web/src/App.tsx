@@ -52,7 +52,7 @@ function Navigation({ view, onSelect, onNewConversation }: { view: View; onSelec
       {NAV.map(({ view: target, label, icon: Icon }) => <button type="button" key={target} onClick={() => onSelect(target)}
         aria-current={view === target ? "page" : undefined} className={navClass(view === target)}><Icon size={17} aria-hidden="true" /> {label}</button>)}
     </nav>
-    <a href="#privacy-contact" className={navItemClass}>Privacy and contact</a>
+    <a href="#privacy-contact" className={navItemClass}>Privacy notice</a>
     <ThemeButton />
   </>;
 }

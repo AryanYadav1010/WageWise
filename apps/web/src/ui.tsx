@@ -9,7 +9,7 @@ export const NATION_LABELS: Record<Nation, string> = {
   "northern-ireland": "Northern Ireland"
 };
 
-const PREVIEW_NOTE = "Restricted evaluation preview: not every answer has been checked by a person.";
+const PREVIEW_NOTE = "Evaluation preview. Answers can contain mistakes. Check the linked source.";
 export const SHORT_INDEPENDENCE_NOTE = `${PREVIEW_NOTE} Independent project, not affiliated with GOV.UK. Not financial advice.`;
 export const INDEPENDENCE_NOTE = `${PREVIEW_NOTE} Independent project, not affiliated with or endorsed by GOV.UK, the UK Government, MoneyHelper, the FCA or the FSCS. General information only, not financial advice.`;
 
