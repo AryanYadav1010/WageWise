@@ -1,26 +1,38 @@
-# WageWise UK launch progress
+# WageWise UK portfolio launch
 
-Updated 29 November 2026, 17:39 GMT. **Current level: pre-A. Phase 2 approved; PR #3 merge and approved tag pending.** On restart check hosted CI and obtain the existing Render service binding before merging. Phase 3 landing copy awaits owner review.
+Updated 29 November 2026, 17:52 GMT. The portfolio demo is not verified live. Phase 2 was approved. PR #3, its merge tag, the Render binding and the Phase 3 copy review are pending. On restart use this section before referring to the historical records below.
 
-## Current launch track
+## Remaining phases
 
-Times exclude approvals, DNS and provider delays.
-
-| Phase | Status | Time and exit condition |
+| Phase | Status | Outcome and approval |
 |---|---|---|
-| 0 · Setup | approved | 15 min. PR #1 merged into release/v3-rc, approved tag published at 81068f2. |
-| 1 · Exposure review | approved | PR #2 merged; published approved tag at 542bfc2. Within 1 hour. Local checks, history scan, findings and branch/rollback proposal recorded. |
-| 2 · Must-do controls and pipeline | approved | Budget 2h; allow 4–8h engineering if tooling upgrades, durable spend accounting and CI need integration fixes. Keep the app gated while work continues. |
-| 3 · Level A | awaiting copy approval | 1–2h. Owner approves landing copy first; verify credential rotations, GitHub deployment and rollback, HTTPS on wagewise.uk, www redirect, public landing, gated app, no-index and health. Write runbook. |
-| 4 · Level B | not started | 1–2h plus tester observation. Verify all seven must-do items, live journeys, monitoring/alerts and costs. Open anonymous Ask and Budget only on OPEN PREVIEW. Keep no-index and evaluation notices. |
-| 5 · Level C | not started | Multiple later PRs. Budget half a day initially for auth design/implementation and re-estimate review and QA independently. Each item requires its own approval. |
+| 3 · Merge and portfolio preview | In progress | 45–90 minutes excluding approvals. Confirm whether merging could trigger a deploy. Merge the approved Phase 2 PR when safe and tag it. Approve the copy, implement the anonymous entry point and short privacy notice, wire the profile links, and verify the candidate locally. Review the Phase 3 PR before merging with APPROVE PHASE 3. |
+| 4 · Deploy and domain | Not started | 45–90 minutes plus provider and DNS waits. Owner confirms rotation, provider cap, bot keys, runtime DB role, single-instance limits and recovery point. Deploy the approved revision, set up apex/www, verify HTTPS and preserve no-index. Obtain explicit permission before changing production or DNS. Stop for APPROVE PHASE 4. |
+| 5 · Live verification | Not started | 30–60 minutes. Verify public entry without sign-in, citations and refusal, payday maths, privacy, bot rejection, spending controls, no-index and HTTPS on the intended host. Record evidence and rollback instructions. Stop for APPROVE PHASE 5. |
 
-Phase 5 covers managed passwordless auth (design approval before implementation; account data limited to email and provider ID), deletion and per-user limits; shared request limits before scaling; row-level review of 66 answers and fresh evals; owner-reviewed trust pages; explicit GO PUBLIC before indexing; isolated staging, accessibility checks with screenshots, corpus work with fresh evals and scheduled dependency updates. Retain the citation panel, refusal on weak evidence, deterministic budget calculation and both themes. Avoid linking questions or budget amounts to accounts.
+This scope supersedes the earlier A/B/C plan, login, staging, UK GDPR review and email requirements. A public GitHub profile/repository and owner-supplied LinkedIn link identify the author. No mailbox is required. The no-index header stays on. Preserve bot verification, spend reservations and provider cap, request limits, safe logging, precise allowed origins, validation, security headers and restricted database permissions. Do not enable public chat until credential rotations and provider controls are evidenced.
 
-## Approval and next checkpoint
+## Phase 3 copy proposed for owner review
 
-- Owner approved Phase 2 at code commit dd35f9c. PR #3 is open. GitHub reports failed checks and the deploy branch is unprotected. Confirm Render service/Blueprint binding and obtain a green hosted run before promoting; tag the merged commit afterward. No second Phase 2 approval is needed.
-- Proposed front-door copy: “WageWise UK” / “Evaluation preview”. “Understand your UK tax code, Income Tax and National Insurance with links to official GOV.UK guidance. The private preview also includes a calculator to help you budget until payday.” Links: “Enter the private preview”, “Read tax guidance on GOV.UK”, and “Contact WageWise”. Notice: “WageWise UK is independent and is not affiliated with the UK government. General information only. Not financial advice.” Contact requires a real monitored inbox. Wait for copy approval before building.
+**WageWise UK** · Evaluation preview
+Portfolio project by Aryan Yadav · GitHub · LinkedIn
+
+Understand UK tax codes, Income Tax and National Insurance, or work out what you have left until payday. Answers are generated from approved GOV.UK guidance and can contain mistakes. Check the linked source.
+
+**Open the preview** · Read the official guidance on GOV.UK
+
+**How it works.** WageWise finds passages that match your question, UK nation and tax year. A model drafts an answer from those passages. The app checks the citations and figures before showing an answer and can decline when the evidence is weak. The payday calculator uses arithmetic and UK bank holidays.
+
+**Evaluation.** In an October 2026 test on 20 previously unseen questions, 14 passed the automated checks. The other six received refusals. This result describes that test set.
+
+Independent portfolio project. No government affiliation. General information only, not financial advice. Privacy notice near Ask: questions, relevant guidance and sometimes earlier questions go to Anthropic. Do not enter names or National Insurance numbers. Preserve the existing specific details about budget data, browser storage and draft caching.
+
+## Merge checkpoint
+
+- Fresh detached checkout of PR #3 head 912c7bd, 29 November 2026, Node 22.23.5: npm ci exited 0, npm test passed 532 API and 7 web tests, npm run typecheck, npm run lint and npm run build each exited 0, Vite build 1.35s. This run used no provider credentials.
+- PR #3 head 912c7bd. Hosted CI failed before execution; GitHub's annotation cites an account billing lock. Owner permits local verification as the merge fallback. This checks a local macOS checkout; it leaves Linux runner behavior, GitHub permissions and the automatic deployment trigger unverified. Render's checksPass setting still prevents an automatic release on failed checks. Any later manual deploy must use an explicitly approved, verified commit.
+- Local Phase 3 starting tag launch-phase-3-start records 912c7bd. A merge to a watched branch can deploy; owner is supplying the actual Render service/Blueprint branch and auto-deploy setting. Confirm those first. If unconnected, the Phase 2 merge can proceed without a production change. GitHub identified the repository as https://github.com/AryanYadav1010/WageWise. LinkedIn URL pending.
+- Prior output and prior release assumptions below are historical. The current plan above controls.
 
 ## Phase 2 record
 
