@@ -1,16 +1,22 @@
 # WageWise UK portfolio launch
 
-Updated 29 November 2026, 18:06 GMT. Owner confirmed no Render service. PR #3 merged at f573c7b and launch-phase-2-approved was published. Portfolio PR #4 awaits APPROVE PHASE 3. Deployment and DNS work have not started.
+Updated 29 November 2026, 18:08 GMT. Phase 3 approved. PR #4 merged into release/v3-rc at 6981c64; approved tag published. Phase 4 is waiting for the owner to review the Render Blueprint. No service or verified live domain yet.
 
 ## Remaining phases
 
 | Phase | Status | Outcome and approval |
 |---|---|---|
-| 3 · Merge and portfolio preview | Awaiting approval | 45–90 minutes excluding approvals. Confirm whether merging could trigger a deploy. Merge the approved Phase 2 PR when safe and tag it. Approve the copy, implement the anonymous entry point and short privacy notice, wire the profile links, and verify the candidate locally. Review the Phase 3 PR before merging with APPROVE PHASE 3. |
-| 4 · Deploy and domain | Not started | 45–90 minutes plus provider and DNS waits. Owner confirms rotation, provider cap, bot keys, runtime DB role, single-instance limits and recovery point. Deploy the approved revision, set up apex/www, verify HTTPS and preserve no-index. Obtain explicit permission before changing production or DNS. Stop for APPROVE PHASE 4. |
+| 3 · Merge and portfolio preview | Approved | 45–90 minutes excluding approvals. Confirm whether merging could trigger a deploy. Merge the approved Phase 2 PR when safe and tag it. Approve the copy, implement the anonymous entry point and short privacy notice, wire the profile links, and verify the candidate locally. Review the Phase 3 PR before merging with APPROVE PHASE 3. |
+| 4 · Deploy and domain | In progress | 45–90 minutes plus provider and DNS waits. Owner confirms rotation, provider cap, bot keys, runtime DB role, single-instance limits and recovery point. Deploy the approved revision, set up apex/www, verify HTTPS and preserve no-index. Obtain explicit permission before changing production or DNS. Stop for APPROVE PHASE 4. |
 | 5 · Live verification | Not started | 30–60 minutes. Verify public entry without sign-in, citations and refusal, payday maths, privacy, bot rejection, spending controls, no-index and HTTPS on the intended host. Record evidence and rollback instructions. Stop for APPROVE PHASE 5. |
 
 This scope supersedes the earlier A/B/C plan, login, staging, UK GDPR review and email requirements. A public GitHub profile/repository and owner-supplied LinkedIn link identify the author. No mailbox is required. The no-index header stays on. Preserve bot verification, spend reservations and provider cap, request limits, safe logging, precise allowed origins, validation, security headers and restricted database permissions. Do not enable public chat until credential rotations and provider controls are evidenced.
+
+## Phase 4 checkpoint
+
+- Approved deployment candidate and Git restore point: launch-phase-3-approved at 6981c64. The Phase 3 local-check fallback is documented below. No new tests, provider operations or DNS edits in this checkpoint.
+- Owner confirmed no Render service. Next: Render Dashboard → New → Blueprint → connect AryanYadav1010/WageWise → select release/v3-rc and render.yaml → review proposed service and price. Pause before Deploy Blueprint. Return the service name, instance type and displayed price, or the validation error with secret values omitted.
+- Before provisioning, confirm the acceptable hosting cost and the safety settings, including credential rotation, least-privilege database access, bot configuration and spend limits. Get the DNS host name before issuing account-specific record instructions. No earlier Render deployment exists for rollback.
 
 ## Approved Phase 3 copy
 
