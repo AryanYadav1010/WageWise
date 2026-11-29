@@ -1,12 +1,12 @@
 # WageWise UK portfolio launch
 
-Updated 29 November 2026, 17:56 GMT. The portfolio demo is not verified live. Phase 2 was approved. Landing copy approved and implemented in PR #4. PR #3, its merge tag and Render binding are pending. On restart use this section before referring to the historical records below.
+Updated 29 November 2026, 18:06 GMT. Owner confirmed no Render service. PR #3 merged at f573c7b and launch-phase-2-approved was published. Portfolio PR #4 awaits APPROVE PHASE 3. Deployment and DNS work have not started.
 
 ## Remaining phases
 
 | Phase | Status | Outcome and approval |
 |---|---|---|
-| 3 · Merge and portfolio preview | In progress | 45–90 minutes excluding approvals. Confirm whether merging could trigger a deploy. Merge the approved Phase 2 PR when safe and tag it. Approve the copy, implement the anonymous entry point and short privacy notice, wire the profile links, and verify the candidate locally. Review the Phase 3 PR before merging with APPROVE PHASE 3. |
+| 3 · Merge and portfolio preview | Awaiting approval | 45–90 minutes excluding approvals. Confirm whether merging could trigger a deploy. Merge the approved Phase 2 PR when safe and tag it. Approve the copy, implement the anonymous entry point and short privacy notice, wire the profile links, and verify the candidate locally. Review the Phase 3 PR before merging with APPROVE PHASE 3. |
 | 4 · Deploy and domain | Not started | 45–90 minutes plus provider and DNS waits. Owner confirms rotation, provider cap, bot keys, runtime DB role, single-instance limits and recovery point. Deploy the approved revision, set up apex/www, verify HTTPS and preserve no-index. Obtain explicit permission before changing production or DNS. Stop for APPROVE PHASE 4. |
 | 5 · Live verification | Not started | 30–60 minutes. Verify public entry without sign-in, citations and refusal, payday maths, privacy, bot rejection, spending controls, no-index and HTTPS on the intended host. Record evidence and rollback instructions. Stop for APPROVE PHASE 5. |
 
@@ -35,7 +35,7 @@ On branch launch/phase-3 at cd6c79a, the production app accepts anonymous reques
 
 - Fresh detached checkout of PR #3 head 912c7bd, 29 November 2026, Node 22.23.5: npm ci exited 0, npm test passed 532 API and 7 web tests, npm run typecheck, npm run lint and npm run build each exited 0, Vite build 1.35s. This run used no provider credentials.
 - PR #3 head 912c7bd. Hosted CI failed before execution; GitHub's annotation cites an account billing lock. Owner permits local verification as the merge fallback. This checks a local macOS checkout; it leaves Linux runner behavior, GitHub permissions and the automatic deployment trigger unverified. Render's checksPass setting still prevents an automatic release on failed checks. Any later manual deploy must use an explicitly approved, verified commit.
-- Local Phase 3 starting tag launch-phase-3-start records 912c7bd. A merge to a watched branch can deploy; owner is supplying the actual Render service/Blueprint branch and auto-deploy setting. Confirm those first. If unconnected, the Phase 2 merge can proceed without a production change. GitHub identified the repository as https://github.com/AryanYadav1010/WageWise. LinkedIn URL pending.
+- Local Phase 3 starting tag launch-phase-3-start records 912c7bd. A merge to a watched branch can deploy; owner confirmed no service. The authorised local-check fallback was used for the Phase 2 merge. GitHub identified the repository as https://github.com/AryanYadav1010/WageWise. LinkedIn URL pending.
 - Prior output and prior release assumptions below are historical. The current plan above controls.
 
 ## Phase 2 record
