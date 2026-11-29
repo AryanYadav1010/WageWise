@@ -27,6 +27,10 @@ Understand UK tax codes, Income Tax and National Insurance, or work out what you
 
 Independent portfolio project. No government affiliation. General information only, not financial advice. Privacy notice near Ask: questions, relevant guidance and sometimes earlier questions go to Anthropic. Do not enter names or National Insurance numbers. Preserve the existing specific details about budget data, browser storage and draft caching.
 
+## Phase 3 implementation checkpoint
+
+On branch launch/phase-3 at cd6c79a, the production app accepts anonymous requests and preserves no-index, validation, rate limits and server-side chat verification. Removed the inbox requirement, draft contact UI and staging configuration. Local unit/HTTP checks passed (512 API, 7 web); typecheck, lint and build passed. The lower test count reflects retired password-gate cases. Landing implementation waits for owner copy approval. Public deployment, live provider controls and real-domain behavior are unverified.
+
 ## Merge checkpoint
 
 - Fresh detached checkout of PR #3 head 912c7bd, 29 November 2026, Node 22.23.5: npm ci exited 0, npm test passed 532 API and 7 web tests, npm run typecheck, npm run lint and npm run build each exited 0, Vite build 1.35s. This run used no provider credentials.
