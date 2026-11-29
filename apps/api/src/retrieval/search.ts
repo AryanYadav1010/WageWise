@@ -275,8 +275,8 @@ async function semanticSide(dependencies: SearchDependencies, request: SearchReq
     return { chunks: await vectorSearch(pool, queryVector, provider.modelId, request), status: "ok" };
   } catch (error) {
     if (mode === "vector") throw error;
-    // Never log the query itself; the error message comes from our own code or the provider.
-    logger.warn({ err: error instanceof Error ? error.message : String(error) }, "semantic search failed; using keyword results only");
+    // Provider error messages can contain the query.
+    logger.warn({ event: "embedding_failure" }, "semantic search failed; using keyword results only");
     return { chunks: [], status: "failed" };
   }
 }

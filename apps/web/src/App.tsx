@@ -1,3 +1,4 @@
+import { PrivacyContact } from "./PrivacyContact.tsx";
 import { useEffect, useState, type ReactNode } from "react";
 import { BookOpenText, Calculator, Menu, MessageSquareText, Moon, Plus, Search, Sun, X, type LucideIcon } from "lucide-react";
 import { BudgetPanel } from "./BudgetPanel.tsx";
@@ -23,7 +24,7 @@ function navClass(active: boolean): string {
 function Wordmark() {
   return <div className="flex items-baseline gap-2">
     <span className="font-serif text-[22px] tracking-tight">WageWise</span>
-    <span className="text-[11px] text-faint">UK preview</span>
+    <span className="text-[11px] text-faint">Evaluation preview</span>
   </div>;
 }
 
@@ -51,6 +52,7 @@ function Navigation({ view, onSelect, onNewConversation }: { view: View; onSelec
       {NAV.map(({ view: target, label, icon: Icon }) => <button type="button" key={target} onClick={() => onSelect(target)}
         aria-current={view === target ? "page" : undefined} className={navClass(view === target)}><Icon size={17} aria-hidden="true" /> {label}</button>)}
     </nav>
+    <a href="#privacy-contact" className={navItemClass}>Privacy and contact</a>
     <ThemeButton />
   </>;
 }
@@ -75,6 +77,12 @@ function MobileMenu({ onClose, children }: { onClose: () => void; children: Reac
 }
 
 export default function App() {
+  const [privacy, setPrivacy] = useState(location.hash === "#privacy-contact");
+  useEffect(() => {
+    const update = () => { setPrivacy(location.hash === "#privacy-contact"); setMenuOpen(false); };
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
   const [view, setView] = useState<View>("ask");
   const [chatSession, setChatSession] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -91,7 +99,9 @@ export default function App() {
   // Views stay mounted so a thread or a budget survives moving between them.
   const showWhen = (target: View) => (view === target ? "h-full" : "hidden");
 
-  return <div className="h-dvh flex bg-page text-ink">
+  return <>
+    {privacy && <PrivacyContact />}
+    <div hidden={privacy}><div className="h-dvh flex bg-page text-ink">
     <aside className="hidden md:flex w-60 shrink-0 flex-col border-r border-ink/10 p-3">
       <div className="h-10 pl-3 flex items-center"><Wordmark /></div>
       {navigation}
@@ -111,5 +121,5 @@ export default function App() {
         <div className={showWhen("budget")}><BudgetPanel /></div>
       </main>
     </div>
-  </div>;
+  </div></div></>;
 }

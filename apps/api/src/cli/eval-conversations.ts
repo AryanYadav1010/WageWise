@@ -86,8 +86,8 @@ const context = startCli("wagewise-eval-conversations");
 
 await runCli(context, async () => {
   const appConfig = loadConfig();
-  const chat = createChat(appConfig, createGuidanceSearch(appConfig, context.pool));
-  if (chat === null) throw new Error("Chat needs ANTHROPIC_API_KEY and SEARCH_MIN_SIMILARITY");
+  const chat = createChat(appConfig, createGuidanceSearch(appConfig, context.pool), context.pool);
+  if (chat === null) throw new Error("Chat requires model credentials, retrieval threshold, verified rates and nonzero spend budgets");
   const dataset = datasetSchema.parse(JSON.parse(readFileSync(new URL(values.dataset ?? "conversations.dev-v1.json", ROOT), "utf8")));
   const rows: string[] = [];
   const byCategory = new Map<string, { passed: number; total: number }>();

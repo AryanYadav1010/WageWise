@@ -12,22 +12,22 @@ const migrations = loadMigrations();
 
 describe("migration runner", () => {
   it("finds the numbered migration files in order", () => {
-    expect(migrations.map(migration => `${migration.version}_${migration.name}`)).toEqual(["1_initial_schema", "2_ingestion_storage", "3_embeddings"]);
+    expect(migrations.map(migration => `${migration.version}_${migration.name}`)).toEqual(["1_initial_schema", "2_ingestion_storage", "3_embeddings", "4_model_spend"]);
   });
 
   it("applies every migration to an empty database, then does nothing on a second run", async () => {
     database = await createTestDatabase();
-    expect((await migrate(database.pool, migrations)).map(migration => migration.version)).toEqual([1, 2, 3]);
+    expect((await migrate(database.pool, migrations)).map(migration => migration.version)).toEqual([1, 2, 3, 4]);
     expect(await migrate(database.pool, migrations)).toEqual([]);
-    expect(await count(database.pool, "SELECT * FROM schema_migrations")).toBe(3);
+    expect(await count(database.pool, "SELECT * FROM schema_migrations")).toBe(4);
     expect((await migrationStatus(database.pool, migrations)).pending).toEqual([]);
   });
 
   it("is safe when two runners start at once", async () => {
     database = await createTestDatabase();
     const [first, second] = await Promise.all([migrate(database.pool, migrations), migrate(database.pool, migrations)]);
-    expect(first.length + second.length).toBe(3);
-    expect(await count(database.pool, "SELECT * FROM schema_migrations")).toBe(3);
+    expect(first.length + second.length).toBe(4);
+    expect(await count(database.pool, "SELECT * FROM schema_migrations")).toBe(4);
   });
 
   it("refuses to run if an applied migration file was edited", async () => {
@@ -42,7 +42,7 @@ describe("migration runner", () => {
     const broken: Migration = { version: 99, name: "broken", sha256: "f".repeat(64),
       sql: "CREATE TABLE half_done (id INTEGER); SELECT * FROM table_that_does_not_exist;" };
     await expect(migrate(database.pool, [...migrations, broken])).rejects.toThrow(/99_broken failed and was rolled back/);
-    expect(await count(database.pool, "SELECT * FROM schema_migrations")).toBe(3);
+    expect(await count(database.pool, "SELECT * FROM schema_migrations")).toBe(4);
     expect(await count(database.pool, "SELECT * FROM pg_tables WHERE tablename = 'half_done'")).toBe(0);
   });
 });

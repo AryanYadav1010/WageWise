@@ -6,6 +6,8 @@ A source-grounded chatbot for UK money questions. It answers only from licence-a
 
 The full explanation (product, architecture, sources, results, limitations) is in **[PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md)**. A 60–90 second walkthrough is in [docs/DEMO.md](docs/DEMO.md).
 
+For the current release branch, spending controls, deployment gates and owner settings, see [launch progress](docs/LAUNCH_PROGRESS.md) and the [Phase 2 checklist](docs/PHASE_2_OWNER_CHECKLIST.md). Chat requires a migrated spend ledger, verified model rates and positive daily and monthly limits.
+
 ## Run it
 
 Needs Node.js 22+, a [Neon](https://neon.tech) Postgres database with pgvector, and an Anthropic API key.

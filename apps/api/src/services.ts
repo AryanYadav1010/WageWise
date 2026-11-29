@@ -1,6 +1,7 @@
 import type { AppConfig } from "./config.ts";
 import type { Pool } from "./db/pool.ts";
 import { answerQuestion } from "./chat/answer.ts";
+import { spendGuard } from "./llm/spend.ts";
 import { DraftCache } from "./chat/draft-cache.ts";
 import type { ChatService } from "./chat-route.ts";
 import { createEmbeddingProvider } from "./embeddings/factory.ts";
@@ -20,11 +21,15 @@ export function createGuidanceSearch(appConfig: AppConfig, pool: Pool): Guidance
 }
 
 /** Chat reuses the same search; it needs a database, an LLM key and a calibrated evidence threshold. */
-export function createChat(appConfig: AppConfig, search: GuidanceSearch): ChatService | null {
+export function createChat(appConfig: AppConfig, search: GuidanceSearch, pool: Pool): ChatService | null {
   if (appConfig.ANTHROPIC_API_KEY === undefined) return null;
   // Without a calibrated evidence threshold every answer would abstain; report chat as not configured instead.
   if (appConfig.SEARCH_MIN_SIMILARITY === undefined) return null;
+  const inputRate = appConfig.MODEL_INPUT_USD_PER_MTOK;
+  const outputRate = appConfig.MODEL_OUTPUT_USD_PER_MTOK;
+  if (!inputRate || !outputRate || !appConfig.MODEL_DAILY_CENTS || !appConfig.MODEL_MONTHLY_CENTS) return null;
   const model = new AnthropicAnswerModel({
+    reserveSpend: spendGuard(pool, appConfig.MODEL_DAILY_CENTS, appConfig.MODEL_MONTHLY_CENTS, inputRate, outputRate),
     apiKey: appConfig.ANTHROPIC_API_KEY, model: appConfig.LLM_MODEL, timeoutMs: appConfig.LLM_TIMEOUT_MS,
     maxConcurrent: appConfig.LLM_MAX_CONCURRENT, dailyTokenLimit: appConfig.LLM_DAILY_TOKEN_LIMIT
   });

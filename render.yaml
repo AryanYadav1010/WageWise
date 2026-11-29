@@ -1,0 +1,40 @@
+# The private evaluation demo: one service for the web app and API, next to the Neon database in Ohio.
+# See docs/DEPLOYMENT.md. Secrets are `sync: false`: they're typed into Render, never kept here.
+services:
+  - type: web
+    name: wagewise-demo
+    runtime: node
+    plan: 1c-2g
+    region: ohio
+    branch: release/v3-rc
+    autoDeployTrigger: checksPass
+    buildCommand: >-
+      npm ci --include=dev && npm run build &&
+      node -e "import('./apps/api/dist/embeddings/bge-provider.js').then(m => new m.BgeSmallProvider().embed(['warm up'], 'query'))"
+    startCommand: node apps/api/dist/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: HOST, value: 0.0.0.0 }
+      - { key: TRUST_PROXY_HOPS, value: "1" }
+      # Browser and API use the same origin.
+      - { key: WEB_ORIGIN, value: https://wagewise.uk }
+      - { key: VITE_API_URL, value: "" }
+      - { key: EMBEDDING_PROVIDER, value: local-bge-small }
+      - { key: SEARCH_MIN_SIMILARITY, value: "0.69" }
+      - { key: ANSWER_MIN_SIMILARITY, value: "0.75" }
+      - { key: LLM_MODEL, value: claude-haiku-5-5 }
+      - { key: LLM_DAILY_TOKEN_LIMIT, value: "500000" }
+      - { key: LLM_MAX_CONCURRENT, value: "2" }
+      - { key: ACCESS_LOGIN, sync: false }
+      - { key: ANTHROPIC_API_KEY, sync: false }
+      - { key: DATABASE_URL, sync: false }
+      - { key: STAGING_ORIGIN, sync: false }
+      - { key: TURNSTILE_SECRET, sync: false }
+      - { key: VITE_TURNSTILE_SITE_KEY, sync: false }
+      - { key: VITE_CONTACT_EMAIL, sync: false }
+      - { key: MODEL_DAILY_CENTS, sync: false }
+      - { key: MODEL_MONTHLY_CENTS, sync: false }
+      - { key: MODEL_INPUT_USD_PER_MTOK, sync: false }
+      - { key: MODEL_OUTPUT_USD_PER_MTOK, sync: false }

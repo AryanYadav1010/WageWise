@@ -4,8 +4,11 @@ import type { z } from "zod/v4";
 import { followUpRewriteSchema, type FollowUpRewrite } from "../chat/follow-up.ts";
 import { AnswerModelError, answerDraftSchema, type AnswerModel, type AnswerPrompt, type CostedDraft } from "./answer-model.ts";
 
+import type { ReserveSpend } from "./spend.ts";
+
 export type AnthropicModelOptions = {
   apiKey: string;
+  reserveSpend?: ReserveSpend;
   model: string;
   /** Total time allowed for one answer, including the SDK's retries (a user is waiting). */
   timeoutMs: number;
@@ -33,6 +36,7 @@ export class AnthropicAnswerModel implements AnswerModel {
   private readonly timeoutMs: number;
   private readonly maxConcurrent: number;
   private readonly dailyTokenLimit: number;
+  private readonly reserveSpend: ReserveSpend | undefined;
   private inFlight = 0;
   // ponytail: per process and reset on restart. A shared counter is needed with several instances;
   // the Anthropic console spend limit is the hard ceiling either way.
@@ -40,6 +44,7 @@ export class AnthropicAnswerModel implements AnswerModel {
 
   constructor(options: AnthropicModelOptions) {
     this.model = options.model;
+    this.reserveSpend = options.reserveSpend;
     this.timeoutMs = options.timeoutMs;
     this.maxConcurrent = options.maxConcurrent;
     this.dailyTokenLimit = options.dailyTokenLimit;
@@ -47,7 +52,7 @@ export class AnthropicAnswerModel implements AnswerModel {
     this.client = new Anthropic({
       apiKey: options.apiKey,
       timeout: options.timeoutMs,
-      maxRetries: options.maxRetries ?? 2,
+      maxRetries: options.reserveSpend ? 0 : options.maxRetries ?? 2,
       ...(options.fetch === undefined ? {} : { fetch: options.fetch })
     });
   }
@@ -83,6 +88,7 @@ export class AnthropicAnswerModel implements AnswerModel {
     try {
       // create(), not parse(): a refusal or a truncated reply may not match the schema, and we
       // must check stop_reason before trying to read JSON (parse() would throw first).
+      const settle = await this.reserveSpend?.(maxTokens);
       response = await this.client.messages.create({
         model: this.model,
         max_tokens: maxTokens,
@@ -92,7 +98,12 @@ export class AnthropicAnswerModel implements AnswerModel {
         messages: [{ role: "user", content: prompt.user }]
       // The client timeout applies to each attempt; this signal caps all attempts together.
       }, { signal: AbortSignal.timeout(timeoutMs) });
+      // Unexpected cache billing can use a different price. Keep the full reservation in that case.
+      if (!response.usage.cache_creation_input_tokens && !response.usage.cache_read_input_tokens) {
+        await settle?.(response.usage.input_tokens, response.usage.output_tokens);
+      }
     } catch (error) {
+      if (error instanceof AnswerModelError) throw error;
       throw toAnswerModelError(error);
     }
     const tokens = response.usage.input_tokens + response.usage.output_tokens;

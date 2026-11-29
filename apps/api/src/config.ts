@@ -33,6 +33,14 @@ const envSchema = z.object({
   // behind a proxy this must be set, or every visitor shares one limit. 0 ignores X-Forwarded-For,
   // so a client cannot spoof it to escape the limit.
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+  // The login for a private deployment, as "user:password". Production won't start without it.
+  STAGING_ORIGIN: z.string().url().optional(),
+  TURNSTILE_SECRET: z.string().min(1).optional(),
+  MODEL_DAILY_CENTS: z.coerce.number().int().min(0).max(100_000_000).default(0),
+  MODEL_MONTHLY_CENTS: z.coerce.number().int().min(0).max(100_000_000).default(0),
+  MODEL_INPUT_USD_PER_MTOK: z.coerce.number().int().positive().max(1000).optional(),
+  MODEL_OUTPUT_USD_PER_MTOK: z.coerce.number().int().positive().max(1000).optional(),
+  ACCESS_LOGIN: z.string().regex(/^[^:\s]+:\S{24,}$/).optional(),
   // Guidance search is optional: without DATABASE_URL the endpoint answers 503 "not configured".
   DATABASE_URL: postgresUrl.optional(),
   EMBEDDING_PROVIDER: z.enum(EMBEDDING_PROVIDERS).default("local-bge-small"),
@@ -62,8 +70,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     // Report which variables are wrong, never their values: they may be secrets.
     throw new Error(`Invalid environment configuration: ${invalidKeys(result.error)}`);
   }
-  if (result.data.NODE_ENV === "production" && !result.data.WEB_ORIGIN.startsWith("https://")) {
-    throw new Error("Invalid environment configuration: WEB_ORIGIN must be https in production");
+  for (const key of ["WEB_ORIGIN", "STAGING_ORIGIN"] as const) {
+    const origin = result.data[key];
+    if (origin && (new URL(origin).origin !== origin || (result.data.NODE_ENV === "production" && !origin.startsWith("https://")))) {
+      throw new Error(`Invalid environment configuration: ${key} must be an exact origin using HTTPS in production`);
+    }
+  }
+  if (result.data.NODE_ENV === "production" && result.data.ACCESS_LOGIN === undefined) {
+    throw new Error("Invalid environment configuration: ACCESS_LOGIN is required in production");
   }
   return result.data;
 }

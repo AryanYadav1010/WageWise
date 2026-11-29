@@ -1,3 +1,4 @@
+import { chatBotToken } from "./bot-check.ts";
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
 export type Source = { title: string; url: string; description: string; topic: string; jurisdiction: string; publisher: string };
@@ -53,7 +54,7 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
   if (response.status === 429) throw new Error("Too many requests. Please try again shortly.");
   const apiError = value as ApiError;
   // 422 and 503 messages are written for users (e.g. holiday data missing, search unavailable).
-  if ((response.status === 422 || response.status === 503) && typeof apiError.message === "string") throw new Error(apiError.message);
+  if ((response.status === 403 || response.status === 422 || response.status === 503) && typeof apiError.message === "string") throw new Error(apiError.message);
   throw new Error("Request could not be processed. Check your inputs and try again.");
 }
 
@@ -125,7 +126,7 @@ export type ChatResponse = {
   disclaimer: string;
 };
 
-export const askQuestion = (question: string, jurisdiction: Nation | null, history: PastTurn[]) => postJson<ChatResponse>("/api/chat", { question, jurisdiction, history });
+export const askQuestion = async (question: string, jurisdiction: Nation | null, history: PastTurn[]) => postJson<ChatResponse>("/api/chat", { question, jurisdiction, history, botToken: await chatBotToken() });
 
 export const searchSources = (question: string) => postJson<SearchResponse>("/api/source-search", { question });
 export const calculateBudget = (request: BudgetRequest) => postJson<BudgetResponse>("/api/budget", request);
